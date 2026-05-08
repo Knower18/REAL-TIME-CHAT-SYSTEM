@@ -1,0 +1,88 @@
+@model IEnumerable<SupportChat.Models.ChatSession>
+@{
+    ViewData["Title"] = "My Support Chats";
+}
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h4 class="fw-bold mb-0"><i class="fas fa-comments text-primary me-2"></i>My Support Chats</h4>
+        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#newChatModal">
+            <i class="fas fa-plus me-2"></i>New Chat
+        </button>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="text-center py-5">
+            <i class="fas fa-comment-slash text-muted" style="font-size:4rem;opacity:0.3;"></i>
+            <h5 class="text-muted mt-3">No chats yet</h5>
+            <p class="text-muted">Start a new support conversation to get help.</p>
+            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#newChatModal">
+                <i class="fas fa-plus me-2"></i>Start First Chat
+            </button>
+        </div>
+    }
+    else
+    {
+        <div class="row g-3">
+            @foreach (var session in Model)
+            {
+                var unread = session.Messages.Count(m => !m.IsRead && m.SenderId != User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value);
+                <div class="col-md-6 col-lg-4">
+                    <a asp-action="Session" asp-route-id="@session.Id" class="text-decoration-none">
+                        <div class="card session-card h-100 border-0 shadow-sm hover-lift">
+                            <div class="card-body p-4">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <h6 class="fw-bold text-dark mb-0">@session.Subject</h6>
+                                    @if (unread > 0)
+                                    {
+                                        <span class="badge bg-danger rounded-pill">@unread</span>
+                                    }
+                                </div>
+                                <div class="d-flex align-items-center gap-2 mb-3">
+                                    <span class="badge @(session.Status == "Open" ? "bg-success" : "bg-secondary")">
+                                        @session.Status
+                                    </span>
+                                    <span class="text-muted small">@session.Messages.Count messages</span>
+                                </div>
+                                <div class="text-muted small">
+                                    <i class="fas fa-clock me-1"></i>@session.CreatedAt.ToString("MMM dd, yyyy")
+                                </div>
+                                @if (session.Messages.Any())
+                                {
+                                    var last = session.Messages.OrderByDescending(m => m.SentAt).First();
+                                    <div class="mt-2 text-muted small text-truncate">
+                                        <i class="fas fa-comment me-1"></i>@last.Content
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    </a>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+<!-- New Chat Modal -->
+<div class="modal fade" id="newChatModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4 border-0 shadow">
+            <div class="modal-header border-0 pb-0">
+                <h5 class="modal-title fw-bold"><i class="fas fa-plus-circle text-primary me-2"></i>New Support Chat</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body pt-2">
+                <form asp-action="StartSession" method="post">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">What do you need help with?</label>
+                        <input name="subject" class="form-control" placeholder="e.g. Account issue, Billing question..." required />
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100 py-2">
+                        <i class="fas fa-paper-plane me-2"></i>Start Conversation
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

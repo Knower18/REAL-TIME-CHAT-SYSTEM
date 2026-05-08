@@ -1,0 +1,54 @@
+@{
+    ViewData["Title"] = "Welcome";
+    Layout = "_Layout";
+}
+
+<div class="hero-section text-center py-5">
+    <div class="container py-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-7">
+                <div class="hero-icon mb-4">
+                    <i class="fas fa-headset text-primary" style="font-size:5rem;"></i>
+                </div>
+                <h1 class="display-4 fw-bold mb-3">Real-Time Support Chat</h1>
+                <p class="lead text-muted mb-5">Get instant help from our support team. Start a conversation and we'll respond in real time.</p>
+                <div class="d-flex gap-3 justify-content-center">
+                    <a asp-controller="Account" asp-action="Register" class="btn btn-primary btn-lg px-5">
+                        <i class="fas fa-user-plus me-2"></i>Get Started
+                    </a>
+                    <a asp-controller="Account" asp-action="Login" class="btn btn-outline-primary btn-lg px-5">
+                        <i class="fas fa-sign-in-alt me-2"></i>Login
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="features-section bg-light py-5">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-md-4 text-center">
+                <div class="feature-card p-4">
+                    <i class="fas fa-bolt text-warning mb-3" style="font-size:2.5rem;"></i>
+                    <h5 class="fw-bold">Real-Time Messaging</h5>
+                    <p class="text-muted">Powered by SignalR for instant communication without page refresh.</p>
+                </div>
+            </div>
+            <div class="col-md-4 text-center">
+                <div class="feature-card p-4">
+                    <i class="fas fa-history text-info mb-3" style="font-size:2.5rem;"></i>
+                    <h5 class="fw-bold">Message History</h5>
+                    <p class="text-muted">All conversations are saved so you never lose important information.</p>
+                </div>
+            </div>
+            <div class="col-md-4 text-center">
+                <div class="feature-card p-4">
+                    <i class="fas fa-circle text-success mb-3" style="font-size:2.5rem;"></i>
+                    <h5 class="fw-bold">Online Status</h5>
+                    <p class="text-muted">See when support agents are online and ready to help you.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

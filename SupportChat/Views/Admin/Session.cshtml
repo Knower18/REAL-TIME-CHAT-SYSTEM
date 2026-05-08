@@ -1,0 +1,162 @@
+@model SupportChat.Models.ChatSession
+@{
+    ViewData["Title"] = "Chat - " + Model.Subject;
+    string currentUserId = ViewBag.CurrentUserId;
+}
+
+<div class="chat-page d-flex flex-column" style="height:calc(100vh - 56px);">
+    <!-- Header -->
+    <div class="chat-header bg-white border-bottom px-4 py-3 d-flex align-items-center gap-3 shadow-sm">
+        <a asp-action="Dashboard" class="btn btn-sm btn-outline-secondary me-1">
+            <i class="fas fa-arrow-left"></i>
+        </a>
+        <div class="avatar-circle bg-success text-white d-flex align-items-center justify-content-center rounded-circle fw-bold" style="width:42px;height:42px;">
+            @Model.User.FullName.Substring(0, 1).ToUpper()
+        </div>
+        <div class="flex-grow-1">
+            <div class="fw-bold">@Model.User.FullName</div>
+            <div class="text-muted small d-flex align-items-center gap-1">
+                <span class="rounded-circle d-inline-block @(Model.User.IsOnline ? "bg-success" : "bg-secondary")" id="userStatusDot" style="width:8px;height:8px;"></span>
+                <span id="userStatusText">@(Model.User.IsOnline ? "Online" : $"Last seen {Model.User.LastSeen:HH:mm}")</span>
+                <span>• @Model.User.Email</span>
+            </div>
+        </div>
+        <div class="text-muted small me-2"><strong>Subject:</strong> @Model.Subject</div>
+        <span class="badge @(Model.Status == "Open" ? "bg-success" : "bg-secondary")">@Model.Status</span>
+        @if (Model.Status == "Open")
+        {
+            <form asp-action="CloseSession" asp-controller="Admin" method="post">
+                <input type="hidden" name="id" value="@Model.Id" />
+                <button class="btn btn-sm btn-outline-danger" onclick="return confirm('Close this chat?')">
+                    <i class="fas fa-times me-1"></i>Close
+                </button>
+            </form>
+        }
+    </div>
+
+    <!-- Messages -->
+    <div class="messages-container flex-grow-1 overflow-auto p-4 bg-light" id="messages">
+        @foreach (var msg in Model.Messages.OrderBy(m => m.SentAt))
+        {
+            bool isMe = msg.SenderId == currentUserId;
+            <div class="message-row d-flex @(isMe ? "justify-content-end" : "justify-content-start") mb-3">
+                @if (!isMe)
+                {
+                    <div class="avatar-circle bg-success text-white d-flex align-items-center justify-content-center rounded-circle me-2 flex-shrink-0 fw-bold" style="width:34px;height:34px;font-size:0.8rem;">
+                        @msg.Sender.FullName.Substring(0, 1).ToUpper()
+                    </div>
+                }
+                <div class="message-bubble @(isMe ? "bg-primary text-white" : "bg-white text-dark shadow-sm") rounded-3 px-3 py-2" style="max-width:70%;">
+                    @if (!isMe) { <div class="small fw-semibold mb-1 text-success">@msg.Sender.FullName</div> }
+                    <div>@msg.Content</div>
+                    <div class="small mt-1 @(isMe ? "text-white-50" : "text-muted") text-end">@msg.SentAt.ToString("hh:mm tt")</div>
+                </div>
+            </div>
+        }
+        <div id="typing-indicator" class="d-none mb-2">
+            <div class="d-flex align-items-center gap-2 text-muted small">
+                <div class="typing-dots"><span></span><span></span><span></span></div>
+                <span id="typing-name">User</span> is typing...
+            </div>
+        </div>
+    </div>
+
+    <!-- Input -->
+    @if (Model.Status == "Open")
+    {
+        <div class="chat-input bg-white border-top p-3">
+            <div class="input-group">
+                <input type="text" id="messageInput" class="form-control rounded-pill border-0 bg-light"
+                       placeholder="Reply to @Model.User.FullName..." maxlength="500" />
+                <button class="btn btn-primary rounded-pill ms-2 px-4" id="sendBtn">
+                    <i class="fas fa-paper-plane"></i>
+                </button>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="bg-secondary text-white text-center py-3">
+            <i class="fas fa-lock me-2"></i>This chat has been closed.
+        </div>
+    }
+</div>
+
+@section Scripts {
+<script>
+const sessionId = @Model.Id;
+const currentUserId = "@currentUserId";
+
+const connection = new signalR.HubConnectionBuilder()
+    .withUrl("/chatHub")
+    .withAutomaticReconnect()
+    .build();
+
+connection.on("ReceiveMessage", (sid, msg) => {
+    if (sid !== sessionId) return;
+    appendMessage(msg, msg.senderId === currentUserId);
+    scrollToBottom();
+});
+
+connection.on("UserTyping", (name, isTyping) => {
+    const el = document.getElementById("typing-indicator");
+    document.getElementById("typing-name").textContent = name;
+    el.classList.toggle("d-none", !isTyping);
+    if (isTyping) scrollToBottom();
+});
+
+connection.on("UserStatusChanged", (userId, isOnline) => {
+    if (userId === "@Model.UserId") {
+        document.getElementById("userStatusDot").className = `rounded-circle d-inline-block ${isOnline ? "bg-success" : "bg-secondary"}`;
+        document.getElementById("userStatusText").textContent = isOnline ? "Online" : "Offline";
+    }
+});
+
+connection.start().then(() => {
+    connection.invoke("JoinSession", sessionId);
+}).catch(console.error);
+
+function appendMessage(msg, isMe) {
+    const container = document.getElementById("messages");
+    const typingEl = document.getElementById("typing-indicator");
+    const row = document.createElement("div");
+    row.className = `message-row d-flex ${isMe ? "justify-content-end" : "justify-content-start"} mb-3`;
+    const bubble = `
+        <div class="message-bubble ${isMe ? "bg-primary text-white" : "bg-white text-dark shadow-sm"} rounded-3 px-3 py-2" style="max-width:70%;">
+            ${!isMe ? `<div class="small fw-semibold mb-1 text-success">${msg.senderName}</div>` : ""}
+            <div>${escapeHtml(msg.content)}</div>
+            <div class="small mt-1 ${isMe ? "text-white-50" : "text-muted"} text-end">${msg.sentAt}</div>
+        </div>`;
+    if (!isMe) {
+        const avatar = `<div class="avatar-circle bg-success text-white d-flex align-items-center justify-content-center rounded-circle me-2 flex-shrink-0 fw-bold" style="width:34px;height:34px;font-size:0.8rem;">${msg.senderName.charAt(0).toUpperCase()}</div>`;
+        row.innerHTML = avatar + bubble;
+    } else {
+        row.innerHTML = bubble;
+    }
+    container.insertBefore(row, typingEl);
+}
+
+function escapeHtml(t) { const d = document.createElement("div"); d.appendChild(document.createTextNode(t)); return d.innerHTML; }
+function scrollToBottom() { const c = document.getElementById("messages"); c.scrollTop = c.scrollHeight; }
+
+let typingTimer;
+const input = document.getElementById("messageInput");
+document.getElementById("sendBtn")?.addEventListener("click", sendMessage);
+input?.addEventListener("keypress", e => { if (e.key === "Enter") sendMessage(); });
+input?.addEventListener("input", () => {
+    connection.invoke("Typing", sessionId, true).catch(console.error);
+    clearTimeout(typingTimer);
+    typingTimer = setTimeout(() => connection.invoke("Typing", sessionId, false).catch(console.error), 1500);
+});
+
+function sendMessage() {
+    const content = input.value.trim();
+    if (!content) return;
+    connection.invoke("SendMessage", sessionId, content).then(() => { input.value = ""; }).catch(console.error);
+    clearTimeout(typingTimer);
+    connection.invoke("Typing", sessionId, false).catch(console.error);
+}
+
+scrollToBottom();
+</script>
+}

@@ -1,0 +1,49 @@
+@model IEnumerable<SupportChat.Models.ApplicationUser>
+@{
+    ViewData["Title"] = "Users";
+}
+
+<div class="container py-4">
+    <h4 class="fw-bold mb-4"><i class="fas fa-users text-primary me-2"></i>Registered Users</h4>
+    <div class="card border-0 shadow-sm rounded-4">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th class="ps-4 py-3">User</th>
+                        <th>Email</th>
+                        <th>Status</th>
+                        <th class="pe-4">Last Seen</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var user in Model)
+                    {
+                        <tr>
+                            <td class="ps-4">
+                                <div class="d-flex align-items-center gap-2">
+                                    <div class="bg-primary bg-opacity-10 text-primary rounded-circle d-flex align-items-center justify-content-center fw-bold" style="width:38px;height:38px;">
+                                        @user.FullName.Substring(0, 1).ToUpper()
+                                    </div>
+                                    <span class="fw-semibold">@user.FullName</span>
+                                </div>
+                            </td>
+                            <td class="text-muted">@user.Email</td>
+                            <td>
+                                @if (user.IsOnline)
+                                {
+                                    <span class="badge bg-success"><i class="fas fa-circle me-1" style="font-size:.6rem;"></i>Online</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary">Offline</span>
+                                }
+                            </td>
+                            <td class="pe-4 text-muted small">@user.LastSeen.ToString("MMM dd, HH:mm")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

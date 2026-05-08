@@ -1,0 +1,114 @@
+/* ===== SupportChat Global Styles ===== */
+
+body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: #f8f9fa;
+}
+
+/* ---- Navbar ---- */
+.navbar { min-height: 56px; }
+
+/* ---- Cards ---- */
+.hover-lift {
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    cursor: pointer;
+}
+.hover-lift:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.12) !important;
+}
+
+.session-card {
+    border-radius: 16px !important;
+    transition: all 0.2s;
+}
+
+/* ---- Hero ---- */
+.hero-section {
+    background: linear-gradient(135deg, #e8f4fd 0%, #f0f4ff 100%);
+    min-height: calc(100vh - 56px - 220px);
+}
+
+.feature-card {
+    background: white;
+    border-radius: 16px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+    transition: transform 0.2s;
+}
+.feature-card:hover { transform: translateY(-4px); }
+
+/* ---- Auth ---- */
+.auth-container { background: linear-gradient(135deg, #e8f4fd 0%, #f0f4ff 100%); }
+
+/* ---- Chat ---- */
+.chat-page { background: #f8f9fa; }
+
+.chat-header { min-height: 70px; }
+
+.messages-container {
+    scroll-behavior: smooth;
+}
+
+.message-bubble {
+    border-radius: 18px !important;
+    word-break: break-word;
+    line-height: 1.4;
+}
+
+.message-row:last-child .message-bubble { margin-bottom: 0; }
+
+/* ---- Typing Indicator ---- */
+.typing-dots {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+    padding: 8px 12px;
+    background: white;
+    border-radius: 20px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+}
+
+.typing-dots span {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #adb5bd;
+    animation: typing-bounce 1.2s infinite ease-in-out;
+}
+
+.typing-dots span:nth-child(1) { animation-delay: 0s; }
+.typing-dots span:nth-child(2) { animation-delay: 0.2s; }
+.typing-dots span:nth-child(3) { animation-delay: 0.4s; }
+
+@keyframes typing-bounce {
+    0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
+    30% { transform: translateY(-6px); opacity: 1; }
+}
+
+/* ---- Input ---- */
+.chat-input .form-control {
+    height: 48px;
+    font-size: 0.95rem;
+    border: 2px solid transparent !important;
+    transition: border-color 0.2s;
+}
+.chat-input .form-control:focus {
+    border-color: #0d6efd !important;
+    box-shadow: none !important;
+    background: white !important;
+}
+
+/* ---- Tables ---- */
+.table th { font-weight: 600; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.03em; color: #6c757d; }
+.table td { font-size: 0.9rem; }
+
+/* ---- Badges ---- */
+.badge { font-weight: 500; }
+
+/* ---- Toast ---- */
+.toast { min-width: 300px; }
+
+/* ---- Scrollbar ---- */
+.messages-container::-webkit-scrollbar { width: 4px; }
+.messages-container::-webkit-scrollbar-track { background: transparent; }
+.messages-container::-webkit-scrollbar-thumb { background: #dee2e6; border-radius: 4px; }
